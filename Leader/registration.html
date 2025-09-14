@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ลงทะเบียนเข้าร่วมแคมเปญ Rise & Race</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Kanit', sans-serif;
+            background-color: #f0f2f5;
+        }
+        .details-marker {
+            transition: transform 0.3s ease;
+        }
+        details[open] .details-marker {
+            transform: rotate(90deg);
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-6 lg:p-8">
+    <div class="max-w-2xl mx-auto">
+        <header class="text-center mb-8">
+            <img src="https://i.postimg.cc/RZXYhDJR/76c9e878-7d48-4580-a212-1b84893634de.png" alt="Campaign Logo" class="h-24 sm:h-32 w-auto mx-auto mb-4">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-800">
+                ลงทะเบียนเข้าร่วมแคมเปญ
+            </h1>
+            <p class="text-gray-500 mt-2">กรอกข้อมูลร้านค้าของคุณเพื่อเริ่มต้นชาเลนจ์!</p>
+        </header>
+
+        <main>
+            <!-- Registration Form -->
+            <form id="registration-form" class="bg-white p-8 rounded-2xl shadow-lg mb-8">
+                <div class="mb-6">
+                    <label for="teamName" class="block mb-2 text-sm font-medium text-gray-700">1. ชื่อทีม / ชื่อร้านค้า</label>
+                    <input type="text" id="teamName" name="teamName" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" placeholder="เช่น ทีม 'แซ่บ ซ่า ท้าทุกคนน'" required>
+                </div>
+                <div class="mb-6">
+                    <label for="storeId" class="block mb-2 text-sm font-medium text-gray-700">2. รหัสร้านค้า (StoreID)</label>
+                    <input type="text" id="storeId" name="storeId" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" placeholder="เช่น TP805" required>
+                </div>
+                <button type="submit" id="submit-button" class="text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:outline-none focus:ring-indigo-300 font-bold rounded-lg text-lg w-full px-5 py-3 text-center transition-all duration-300">
+                    ยืนยันการลงทะเบียน
+                </button>
+                <div id="status-message" class="mt-4 text-center min-h-[24px]"></div>
+            </form>
+            
+            <!-- Campaign Details Section -->
+            <section class="bg-white p-8 rounded-2xl shadow-lg">
+                <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">รายละเอียดแคมเปญ Rise & Race</h2>
+                
+                <div class="text-center bg-indigo-50 border-2 border-indigo-200 rounded-xl p-4 mb-6">
+                    <p class="text-lg text-indigo-800">มูลค่าของรางวัลรวมทั้งสิ้น</p>
+                    <p class="text-4xl font-extrabold text-indigo-600">500,000 บาท</p>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Prize Details Accordion -->
+                    <details class="group">
+                        <summary class="flex justify-between items-center font-semibold text-lg cursor-pointer p-4 bg-gray-50 rounded-lg hover:bg-gray-100">
+                            🏆 รางวัลหลัก: The Growth Challenge (280,000 บาท)
+                            <span class="details-marker transition-transform duration-300 transform group-open:rotate-90">▶</span>
+                        </summary>
+                        <div class="p-4 bg-gray-50 rounded-b-lg">
+                            <p class="text-gray-600 mb-2">รางวัลสำหรับร้านค้าที่มี % การเติบโตสูงสุด 20 อันดับแรก</p>
+                            <ul class="list-disc list-inside text-gray-700 space-y-1">
+                                <li><b>อันดับ 1:</b> 80,000 บาท</li>
+                                <li><b>อันดับ 2:</b> 50,000 บาท</li>
+                                <li><b>อันดับ 3:</b> 30,000 บาท</li>
+                                <li><b>อันดับ 4-5:</b> รางวัลละ 20,000 และ 15,000 บาท</li>
+                                <li><b>อันดับ 6-10:</b> รางวัลละ 10,000 บาท</li>
+                                <li><b>อันดับ 11-20:</b> รางวัลละ 3,500 บาท</li>
+                            </ul>
+                        </div>
+                    </details>
+
+                    <details class="group">
+                        <summary class="flex justify-between items-center font-semibold text-lg cursor-pointer p-4 bg-gray-50 rounded-lg hover:bg-gray-100">
+                            ⭐ รางวัลเกียรติยศ: Top Performer (100,000 บาท)
+                            <span class="details-marker transition-transform duration-300 transform group-open:rotate-90">▶</span>
+                        </summary>
+                        <div class="p-4 bg-gray-50 rounded-b-lg">
+                            <p class="text-gray-600 mb-2">สำหรับร้านที่ทำยอดขายรวม (จำนวนเครื่อง) สูงสุด 5 อันดับแรก</p>
+                            <ul class="list-disc list-inside text-gray-700 space-y-1">
+                                <li>รับรางวัลพิเศษ ร้านละ <b>20,000 บาท</b> พร้อมโล่เกียรติยศ</li>
+                            </ul>
+                        </div>
+                    </details>
+                    
+                    <details class="group">
+                        <summary class="flex justify-between items-center font-semibold text-lg cursor-pointer p-4 bg-gray-50 rounded-lg hover:bg-gray-100">
+                            🔥 รางวัลกระตุ้นและรางวัลพิเศษ (120,000 บาท)
+                             <span class="details-marker transition-transform duration-300 transform group-open:rotate-90">▶</span>
+                        </summary>
+                        <div class="p-4 bg-gray-50 rounded-b-lg">
+                            <p class="text-gray-600 mb-2"><b>Weekly Sprints (80,000 บาท):</b></p>
+                            <ul class="list-disc list-inside text-gray-700 space-y-1 mb-4">
+                                <li>รางวัลสำหรับภารกิจง่ายๆ ประจำสัปดาห์</li>
+                                <li>สัปดาห์ละ 10 รางวัล, รางวัลละ 2,000 บาท</li>
+                            </ul>
+                             <p class="text-gray-600 mb-2"><b>นักสู้ยอดเยี่ยม (40,000 บาท):</b></p>
+                            <ul class="list-disc list-inside text-gray-700 space-y-1">
+                                <li>สำหรับ 4 ร้านค้าที่ไต่อันดับได้มากที่สุดในช่วง 2 สัปดาห์สุดท้าย</li>
+                                 <li>รางวัลละ 10,000 บาท</li>
+                            </ul>
+                        </div>
+                    </details>
+
+                    <details class="group">
+                        <summary class="flex justify-between items-center font-semibold text-lg cursor-pointer p-4 bg-gray-50 rounded-lg hover:bg-gray-100">
+                            📜 เงื่อนไขและกติกาเบื้องต้น
+                            <span class="details-marker transition-transform duration-300 transform group-open:rotate-90">▶</span>
+                        </summary>
+                        <div class="p-4 bg-gray-50 rounded-b-lg">
+                            <ul class="list-disc list-inside text-gray-700 space-y-2">
+                                <li><b>ระยะเวลาแคมเปญ:</b> 1 - 31 ตุลาคม 2568</li>
+                                <li><b>เกณฑ์การตัดสิน Growth:</b> คำนวณจาก (ยอดเดือนนี้ - ยอดเดือนก่อน) / ยอดเดือนก่อน</li>
+                                <li><b>การนับยอด:</b> นับจากยอดขายที่มีการส่งข้อมูลเข้าระบบและตรวจสอบได้เท่านั้น</li>
+                                <li><b>การรับรางวัล:</b> ผู้ชนะจะได้รับการติดต่อกลับเพื่อยืนยันตัวตนและรายละเอียดการรับรางวัล</li>
+                                <li>บริษัทขอสงวนสิทธิ์ในการเปลี่ยนแปลงเงื่อนไขโดยไม่ต้องแจ้งให้ทราบล่วงหน้า และคำตัดสินของคณะกรรมการถือเป็นที่สิ้นสุด</li>
+                            </ul>
+                        </div>
+                    </details>
+                </div>
+            </section>
+        </main>
+    </div>
+
+<script>
+    // ❗️ สำคัญ: นำ URL ของ Web App ที่ได้จาก Google Apps Script มาวางที่นี่
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw8TtLd4X6w9fLC9nxEtNHX1g2fnLTI57Z6WAsCBXMZoluoF9sN_lDM2QgikqhGR2Fu/exec'; 
+    const DASHBOARD_URL = 'https://riserace.pages.dev/'; // ❗️ ใส่ลิงก์หน้า Dashboard ของคุณที่นี่
+
+    const form = document.getElementById('registration-form');
+    const submitButton = document.getElementById('submit-button');
+    const statusMessage = document.getElementById('status-message');
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        submitButton.disabled = true;
+        submitButton.textContent = 'กำลังส่งข้อมูล...';
+        statusMessage.innerHTML = `<p class="text-blue-600">กรุณารอสักครู่...</p>`;
+
+        const formData = new FormData(form);
+
+        fetch(SCRIPT_URL, { method: 'POST', body: formData })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    statusMessage.innerHTML = `<p class="text-green-600 font-bold">ลงทะเบียนสำเร็จ! ยินดีต้อนรับ ทีม ${data.data.teamName} 🎉</p><p class="text-gray-600">กำลังนำท่านไปที่หน้า Dashboard...</p>`;
+                    form.style.opacity = '0';
+                    form.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        form.style.display = 'none';
+                         // หากคุณใส่ URL ของ Dashboard ไว้ ระบบจะพาไปหน้านั้นอัตโนมัติ
+                        if(DASHBOARD_URL !== 'YOUR_DASHBOARD_URL_HERE') {
+                           window.location.href = DASHBOARD_URL;
+                        }
+                    }, 2000);
+                } else {
+                    throw new Error(data.message || 'เกิดข้อผิดพลาดที่ไม่รู้จัก');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                statusMessage.innerHTML = `<p class="text-red-600 font-bold">ลงทะเบียนไม่สำเร็จ: ${error.message}</p>`;
+                submitButton.disabled = false;
+                submitButton.textContent = 'ยืนยันการลงทะเบียน';
+            });
+    });
+</script>
+</body>
+</html>
+

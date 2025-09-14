@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Dashboard: Growth Challenge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <style>
+        body { 
+            font-family: 'Kanit', sans-serif;
+            background-color: #f0f2f5;
+        }
+        
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .animated-gradient-text {
+            background: linear-gradient(270deg, #4f46e5, #ec4899, #22d3ee, #f97316);
+            background-size: 600% 600%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-animation 12s ease infinite;
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer-animation 1.5s infinite linear;
+        }
+        @keyframes shimmer-animation {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        .placeholder-row {
+            height: 56px;
+            border-radius: 0.5rem;
+        }
+        /* Styles for Modal */
+        .modal-enter { transition: opacity 0.3s ease; }
+        .modal-leave { transition: opacity 0.3s ease; }
+        .details-marker { transition: transform 0.3s ease; }
+        details[open] .details-marker { transform: rotate(90deg); }
+    </style>
+</head>
+<body class="p-4 sm:p-6 lg:p-8">
+    <div class="max-w-7xl mx-auto">
+
+        <header class="text-center mb-8">
+            <img src="https://i.postimg.cc/RZXYhDJR/76c9e878-7d48-4580-a212-1b84893634de.png" alt="Campaign Logo" class="h-24 sm:h-32 w-auto mx-auto mb-4">
+            <h1 class="text-4xl sm:text-6xl font-extrabold animated-gradient-text">
+                Rise & Race Let gooo!
+            </h1>
+            <p class="text-gray-500 mt-3">อัปเดตล่าสุด: <span id="last-updated" class="font-semibold">กำลังโหลด...</span></p>
+            
+            <!-- Modal Button -->
+            <div class="mt-6">
+                <button onclick="openModal()" class="bg-indigo-600 text-white font-bold px-6 py-3 rounded-lg hover:bg-indigo-700 transition-all duration-300 shadow-lg transform hover:scale-105 flex items-center gap-2 mx-auto">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg>
+                    ดูรายละเอียดและเงินรางวัล
+                </button>
+            </div>
+        </header>
+
+        <div id="mission-banner" class="mb-8 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-2xl shadow-xl p-6 text-center transform hover:scale-105 transition-transform duration-300 hidden">
+            <h2 class="text-2xl font-bold mb-2">🔥 ภารกิจประจำสัปดาห์ 🔥</h2>
+            <p id="mission-text" class="text-lg">กำลังโหลดภารกิจ...</p>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+             <div class="bg-white rounded-2xl shadow-lg p-6 flex flex-col justify-center">
+                 <h3 class="font-bold text-xl text-gray-700 mb-3 text-center">🔍 ค้นหาอันดับของคุณ</h3>
+                 <div class="flex gap-2">
+                     <input type="text" id="search-store-id" placeholder="กรอกรหัสร้านค้า (เช่น TP805)" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                     <button onclick="findMyRank()" class="bg-indigo-600 text-white font-bold px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">ค้นหา</button>
+                 </div>
+                 <div id="my-rank-result" class="mt-4 text-center font-semibold text-lg h-8"></div>
+             </div>
+             <div class="bg-white rounded-2xl shadow-lg p-6">
+                 <h3 class="font-bold text-xl text-gray-700 mb-3 text-center">⚡️ นักไต่แรงค์ประจำวัน (Daily Mover)</h3>
+                 <div id="daily-mover" class="text-center">
+                     <div class="h-8 w-3/4 mx-auto shimmer rounded-md mb-2"></div>
+                     <div class="h-6 w-1/2 mx-auto shimmer rounded-md"></div>
+                 </div>
+             </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4 text-center">🏆 ตารางอันดับ Growth Challenge 🏆</h2>
+                <div id="growth-leaderboard" class="space-y-3">
+                    <div class="shimmer placeholder-row"></div>
+                    <div class="shimmer placeholder-row"></div>
+                    <div class="shimmer placeholder-row"></div>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4 text-center">⭐ ตารางอันดับ Top Performer Club ⭐</h2>
+                <div id="sales-leaderboard" class="space-y-3">
+                    <div class="shimmer placeholder-row"></div>
+                    <div class="shimmer placeholder-row"></div>
+                    <div class="shimmer placeholder-row"></div>
+                </div>
+            </div>
+        </div>
+        
+        <footer class="text-center mt-12 text-gray-400">
+            <p>Power by TPLUS+ | เพื่อส่งเสริมการขาย ขอขอบคุณผู้บริหารทุกท่าน.</p>
+        </footer>
+    </div>
+    
+    <!-- Campaign Details Modal -->
+    <div id="details-modal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 hidden modal-enter" onclick="closeModal()">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-8 relative" onclick="event.stopPropagation()">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-700 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+            
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-6">รายละเอียดแคมเปญ Rise & Race</h2>
+            
+            <div class="text-center bg-indigo-50 border-2 border-indigo-200 rounded-xl p-4 mb-8">
+                <p class="text-lg text-indigo-800">มูลค่าของรางวัลรวมทั้งสิ้น</p>
+                <p class="text-5xl font-extrabold text-indigo-600">500,000 บาท</p>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Prize Details Accordion (Copied from registration page) -->
+                <details class="group">
+                    <summary class="flex justify-between items-center font-semibold text-lg cursor-pointer p-4 bg-gray-50 rounded-lg hover:bg-gray-100">
+                        🏆 รางวัลหลัก: The Growth Challenge (280,000 บาท)
+                        <span class="details-marker">▶</span>
+                    </summary>
+                    <div class="p-4 bg-gray-50 rounded-b-lg">
+                        <p class="text-gray-600 mb-2">รางวัลสำหรับร้านค้าที่มี % การเติบโตสูงสุด 20 อันดับแรก</p>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1">
+                            <li><b>อันดับ 1:</b> 80,000 บาท</li>
+                            <li><b>อันดับ 2:</b> 50,000 บาท</li>
+                            <li><b>อันดับ 3:</b> 30,000 บาท</li>
+                            <!-- More details... -->
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="group">
+                    <summary class="flex justify-between items-center font-semibold text-lg cursor-pointer p-4 bg-gray-50 rounded-lg hover:bg-gray-100">
+                        ⭐ รางวัลเกียรติยศ: Top Performer (100,000 บาท)
+                        <span class="details-marker">▶</span>
+                    </summary>
+                    <div class="p-4 bg-gray-50 rounded-b-lg">
+                        <p class="text-gray-600 mb-2">สำหรับร้านที่ทำยอดขายรวม (จำนวนเครื่อง) สูงสุด 5 อันดับแรก</p>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1">
+                            <li>รับรางวัลพิเศษ ร้านละ <b>20,000 บาท</b> พร้อมโล่เกียรติยศ</li>
+                        </ul>
+                    </div>
+                </details>
+                
+                 <details class="group">
+                    <summary class="flex justify-between items-center font-semibold text-lg cursor-pointer p-4 bg-gray-50 rounded-lg hover:bg-gray-100">
+                        🔥 รางวัลกระตุ้นและรางวัลพิเศษ (120,000 บาท)
+                         <span class="details-marker">▶</span>
+                    </summary>
+                    <div class="p-4 bg-gray-50 rounded-b-lg">
+                        <p class="text-gray-600 mb-2"><b>Weekly Sprints (80,000 บาท):</b></p>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1 mb-4">
+                            <li>รางวัลสำหรับภารกิจง่ายๆ ประจำสัปดาห์</li>
+                            <li>สัปดาห์ละ 10 รางวัล, รางวัลละ 2,000 บาท</li>
+                        </ul>
+                         <p class="text-gray-600 mb-2"><b>นักสู้ยอดเยี่ยม (40,000 บาท):</b></p>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1">
+                            <li>สำหรับ 4 ร้านค้าที่ไต่อันดับได้มากที่สุดในช่วง 2 สัปดาห์สุดท้าย</li>
+                             <li>รางวัลละ 10,000 บาท</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="group">
+                    <summary class="flex justify-between items-center font-semibold text-lg cursor-pointer p-4 bg-gray-50 rounded-lg hover:bg-gray-100">
+                        📜 เงื่อนไขและกติกาเบื้องต้น
+                        <span class="details-marker">▶</span>
+                    </summary>
+                    <div class="p-4 bg-gray-50 rounded-b-lg">
+                        <ul class="list-disc list-inside text-gray-700 space-y-2">
+                             <li><b>ระยะเวลาแคมเปญ:</b> 1 - 31 ตุลาคม 2568</li>
+                             <li><b>เกณฑ์การตัดสิน Growth:</b> คำนวณจาก (ยอดเดือนนี้ - ยอดเดือนก่อน) / ยอดเดือนก่อน</li>
+                             <li><b>การนับยอด:</b> นับจากยอดขายที่มีการส่งข้อมูลเข้าระบบและตรวจสอบได้เท่านั้น</li>
+                             <li><b>การรับรางวัล:</b> ผู้ชนะจะได้รับการติดต่อกลับเพื่อยืนยันตัวตนและรายละเอียดการรับรางวัล</li>
+                             <li>บริษัทขอสงวนสิทธิ์ในการเปลี่ยนแปลงเงื่อนไขโดยไม่ต้องแจ้งให้ทราบล่วงหน้า และคำตัดสินของคณะกรรมการถือเป็นที่สิ้นสุด</li>
+                        </ul>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+    
+<script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw8TtLd4X6w9fLC9nxEtNHX1g2fnLTI57Z6WAsCBXMZoluoF9sN_lDM2QgikqhGR2Fu/exec'; 
+    let fullGrowthData = [];
+    const modal = document.getElementById('details-modal');
+
+    document.addEventListener('DOMContentLoaded', fetchData);
+
+    function fetchData() { /* ... existing code ... */ }
+    function updateDashboard(data) { /* ... existing code ... */ }
+    function findMyRank() { /* ... existing code ... */ }
+    function createLeaderboardHTML(dataArray, isGrowth) { /* ... existing code ... */ }
+    
+    // --- New Modal Functions ---
+    function openModal() {
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden'; // Prevent background scrolling
+    }
+
+    function closeModal() {
+        modal.classList.add('hidden');
+        document.body.style.overflow = ''; // Restore scrolling
+    }
+    
+    // Close modal with Escape key
+    document.addEventListener('keydown', function (event) {
+        if (event.key === "Escape") {
+            closeModal();
+        }
+    });
+
+    // --- Paste existing functions below ---
+    function fetchData() {
+        fetch(SCRIPT_URL)
+            .then(response => response.ok ? response.json() : Promise.reject('Network response was not ok'))
+            .then(data => {
+                if (data.error) return Promise.reject(data.message);
+                fullGrowthData = data.growthChallenge;
+                updateDashboard(data);
+            })
+            .catch(error => {
+                console.error('Error fetching data:', error);
+            });
+    }
+
+    function updateDashboard(data) {
+        document.getElementById('last-updated').textContent = data.lastUpdated;
+
+        const missionBanner = document.getElementById('mission-banner');
+        if (data.mission) {
+            document.getElementById('mission-text').textContent = data.mission;
+            missionBanner.classList.remove('hidden');
+        }
+        
+        const dailyMoverEl = document.getElementById('daily-mover');
+        if(data.dailyMover && data.dailyMover.name && data.dailyMover.rankChange > 0) {
+             dailyMoverEl.innerHTML = `
+                 <p class="text-2xl font-bold text-green-500">${data.dailyMover.name}</p>
+                 <p class="text-gray-600">${data.dailyMover.detail}</p>
+             `;
+        } else {
+             dailyMoverEl.innerHTML = `
+                <p class="text-xl font-bold text-gray-500">${data.dailyMover.name || 'ยังไม่มีข้อมูล'}</p>
+                <p class="text-gray-500">${data.dailyMover.detail || 'ไม่มีการเปลี่ยนแปลงอันดับ'}</p>
+             `;
+        }
+
+        const growthContainer = document.getElementById('growth-leaderboard');
+        const salesContainer = document.getElementById('sales-leaderboard');
+        growthContainer.innerHTML = createLeaderboardHTML(data.growthChallenge.slice(0, 10), true);
+        salesContainer.innerHTML = createLeaderboardHTML(data.topPerformers.slice(0, 10), false);
+        
+        setTimeout(() => { confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } }); }, 500);
+    }
+
+    function findMyRank() {
+        const storeId = document.getElementById('search-store-id').value.trim().toUpperCase();
+        const resultEl = document.getElementById('my-rank-result');
+        if (!storeId) {
+            resultEl.innerHTML = `<span class="text-red-500">กรุณากรอกรหัสร้านค้า</span>`;
+            return;
+        }
+
+        const store = fullGrowthData.find(s => s.id.toUpperCase() === storeId);
+        
+        if (store) {
+            resultEl.innerHTML = `อันดับ Growth ของคุณคือ <span class="text-indigo-600 font-extrabold">#${store.rank}</span> (${store.value})`;
+        } else {
+            resultEl.innerHTML = `<span class="text-gray-500">ไม่พบข้อมูลร้านค้า ${storeId}</span>`;
+        }
+    }
+
+    function createLeaderboardHTML(dataArray, isGrowth) {
+        if (!dataArray || dataArray.length === 0) return '<p class="text-center text-gray-500 py-8">ยังไม่มีข้อมูล</p>';
+        
+        const icons = ['🥇', '🥈', '🥉'];
+        let html = '';
+        
+        dataArray.forEach((item, index) => {
+            const rank = index + 1;
+            const isTopThree = rank <= 3;
+            
+            html += `
+                <div class="flex items-center p-3 rounded-lg transition-all duration-300 ${isTopThree ? 'bg-indigo-50 border-2 border-indigo-200' : 'bg-gray-50 hover:bg-gray-100'}">
+                    <span class="text-xl font-bold w-12 text-center ${isTopThree ? 'text-indigo-600' : 'text-gray-500'}">
+                        ${isTopThree ? icons[index] : rank}
+                    </span>
+                    <span class="font-semibold text-gray-800 flex-grow">${item.name}</span>
+                    <span class="text-lg font-bold ${isGrowth ? 'text-green-500' : 'text-blue-500'}">${item.value}</span>
+                </div>`;
+        });
+        return html;
+    }
+</script>
+</body>
+</html>
+
